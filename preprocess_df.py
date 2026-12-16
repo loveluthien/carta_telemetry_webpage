@@ -35,9 +35,24 @@ _OS_NAME_MAP = {
     "Linux": "Linux Mint",
 }
 
+_COUNTRY_CODE_NAME_OVERRIDES = {
+    "TW": "Taiwan",
+    "KR": "Republic of Korea",
+}
+
+_COUNTRY_DISPLAY_RENAMES = {
+    "Korea, Republic of": "Republic of Korea",
+}
+
+_COUNTRY_ALPHA3_OVERRIDES = {
+    "Republic of Korea": "KOR",
+}
+
 
 def _safe_alpha3(country_name: str):
     """Convert country name to ISO-3 code, returning None if unmapped."""
+    if country_name in _COUNTRY_ALPHA3_OVERRIDES:
+        return _COUNTRY_ALPHA3_OVERRIDES[country_name]
     try:
         return country_name_to_country_alpha3(country_name)
     except Exception:
@@ -53,12 +68,14 @@ def _safe_alpha2_to_name(code: str):
 
 
 def _map_country_names(df: pd.DataFrame) -> pd.Series:
-    """Map ISO-2 countryCode column to country names (preserving Taiwan)."""
+    """Map ISO-2 countryCode column to country names with display overrides."""
     codes = df["countryCode"]
     non_null = codes.notna()
     unique_codes = codes[non_null].unique()
-    code_map = {c: _safe_alpha2_to_name(c) for c in unique_codes}
-    code_map["TW"] = "Taiwan"
+    code_map = {
+        c: _COUNTRY_CODE_NAME_OVERRIDES.get(c, _safe_alpha2_to_name(c))
+        for c in unique_codes
+    }
     return codes.map(code_map)
 
 
@@ -280,6 +297,7 @@ def build_aggregations(
 
     # 1. Country daily rollup
     valid_users = users_df.loc[users_df["country"].notna(), ["datetime", "country"]].copy()
+    valid_users["country"] = valid_users["country"].replace(_COUNTRY_DISPLAY_RENAMES)
     valid_users["date"] = valid_users["datetime"].dt.strftime("%Y-%m-%d")
     country_daily = (
         valid_users.groupby(["date", "country"], dropna=False)

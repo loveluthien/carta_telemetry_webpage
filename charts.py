@@ -15,7 +15,6 @@ from constants import (
     PLOT_ACTION_NAMES,
     SHAPE_BIN_CENTERS,
     SHAPE_NUM_BINS,
-    SHOWED_COUNTRY_NUM,
     SIZE_LABELS,
     USERS_CHART_SPECS,
 )
@@ -147,36 +146,10 @@ def build_country_map_figure(
     return _apply_transparent_surface(fig, theme)
 
 
-def build_country_pie_figure(
+def build_country_treemap_figure(
     country_daily_df: pd.DataFrame, start_date, end_date, theme: str
 ) -> go.Figure:
-    """Build the top-N country donut pie chart."""
-    sliced = slice_by_date_and_country(country_daily_df, start_date, end_date)
-    counts = sliced.groupby("country", observed=True)["count"].sum()
-    countries = top_n_with_others(counts, SHOWED_COUNTRY_NUM, "country")
-
-    fig = px.pie(
-        countries,
-        values="count",
-        names="country",
-        hole=0.4,
-        hover_data=["country"],
-        template=theme,
-    )
-    return _style_donut_pie(
-        fig,
-        "Top 10 countries",
-        theme,
-        textinfo="percent",
-        pie_domain_x=(0.14, 0.64),
-        legend_x=0.68,
-    )
-
-
-def build_other_country_figure(
-    country_daily_df: pd.DataFrame, start_date, end_date, theme: str
-) -> go.Figure:
-    """Build a treemap detailing countries outside the top-N."""
+    """Build a treemap showing computer counts across all countries."""
     dark = _is_dark_theme(theme)
     sliced = slice_by_date_and_country(country_daily_df, start_date, end_date)
     counts = (
@@ -186,21 +159,21 @@ def build_other_country_figure(
     )
     counts = counts[counts > 0]
     total = counts.sum()
-    other_countries = counts.iloc[SHOWED_COUNTRY_NUM:].reset_index()
-    other_countries.columns = ["country", "count"]
+    countries = counts.reset_index()
+    countries.columns = ["country", "count"]
 
-    if other_countries.empty or total <= 0:
+    if countries.empty or total <= 0:
         fig = go.Figure()
         fig.update_layout(
-            title_text="Details of others",
+            title_text="Country distribution",
             template=theme,
             margin={"r": 12, "t": 52, "l": 12, "b": 12},
         )
         return _apply_transparent_surface(fig, theme)
 
-    other_countries["pct"] = other_countries["count"] / total * 100
+    countries["pct"] = countries["count"] / total * 100
     fig = px.treemap(
-        other_countries,
+        countries,
         path=["country"],
         values="count",
         custom_data=["pct"],
@@ -222,7 +195,7 @@ def build_other_country_figure(
         ),
     )
     fig.update_layout(
-        title_text=f"Details of others ({len(other_countries)} countries)",
+        title_text=f"Country distribution ({len(countries)} countries)",
         uniformtext=dict(minsize=10, mode="hide"),
         margin={"r": 12, "t": 52, "l": 12, "b": 12},
     )

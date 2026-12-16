@@ -15,7 +15,6 @@ import pandas as pd
 from constants import (
     SHAPE_BIN_CENTERS,
     SHAPE_NUM_BINS,
-    SHOWED_COUNTRY_NUM,
     SIZE_LABELS,
     SIZE_LABEL_INDEX,
     load_config,

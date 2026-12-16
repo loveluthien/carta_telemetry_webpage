@@ -115,11 +115,7 @@ country_tab = html.Div(
             className="chart-card",
         ),
         html.Div(
-            dcc.Graph(id="country-pie", config=GRAPH_CONFIG),
-            className="chart-card",
-        ),
-        html.Div(
-            dcc.Graph(id="country-other", config=GRAPH_CONFIG),
+            dcc.Graph(id="country-treemap", config=GRAPH_CONFIG),
             className="chart-card",
         ),
     ],

@@ -32,8 +32,6 @@ PERIOD_MAP: dict[str, str] = {
     "daily": "d",
 }
 
-SHOWED_COUNTRY_NUM: int = 10
-
 SIZE_RANGES: list[int] = [
     0,
     1,

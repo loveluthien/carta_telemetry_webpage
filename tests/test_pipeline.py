@@ -61,12 +61,14 @@ class TestPreprocessPipeline(unittest.TestCase):
                     "US": "United States",
                     "ZA": "South Africa",
                     "DE": "Germany",
+                    "KR": "Korea, Republic of",
                 }[c]
                 mock_mod.country_name_to_country_alpha3 = lambda n: {
                     "Taiwan": "TWN",
                     "United States": "USA",
                     "South Africa": "ZAF",
                     "Germany": "DEU",
+                    "Korea, Republic of": "KOR",
                 }[n]
                 sys.modules["pycountry_convert"] = mock_mod
                 cls._injected_mock = True
@@ -255,6 +257,67 @@ class TestPreprocessPipeline(unittest.TestCase):
                 summary = json.load(fp)
             self.assertEqual(summary["total_entries"], 2)
             self.assertEqual(summary["total_sessions"], 1)
+
+    def test_korea_display_rename_and_iso_alpha(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            out_dir = os.path.join(tmpdir, "processed")
+            raw_df = pd.DataFrame({"countryCode": ["KR", "TW"]})
+            mapped = preprocess_df._map_country_names(raw_df)
+            self.assertEqual(list(mapped), ["Republic of Korea", "Taiwan"])
+
+            users_df = pd.DataFrame(
+                {
+                    "uuid": ["u1", "u2"],
+                    "countryCode": ["KR", "TW"],
+                    "country": ["Korea, Republic of", "Taiwan"],
+                    "datetime": pd.to_datetime(["2024-01-10", "2024-01-10"]),
+                }
+            )
+            sessions_df = pd.DataFrame(
+                {
+                    "countryCode": pd.Series(dtype="object"),
+                    "version": pd.Series(dtype="object"),
+                    "backendPlatform": pd.Series(dtype="object"),
+                    "OS": pd.Series(dtype="object"),
+                    "OS_version": pd.Series(dtype="object"),
+                    "datetime": pd.Series(dtype="datetime64[ns]"),
+                }
+            )
+            entries_df = pd.DataFrame(
+                {
+                    "sessionId": ["s1"],
+                    "action": ["optIn"],
+                    "countryCode": ["KR"],
+                    "ipHash": ["ip1"],
+                    "datetime": pd.to_datetime(["2024-01-10 10:00:00"]),
+                }
+            )
+            files_df = pd.DataFrame(
+                {
+                    "countryCode": pd.Series(dtype="object"),
+                    "details.width": pd.Series(dtype="int64"),
+                    "details.height": pd.Series(dtype="int64"),
+                    "details.depth": pd.Series(dtype="int64"),
+                    "details.stokes": pd.Series(dtype="int64"),
+                    "file_type": pd.Series(dtype="object"),
+                    "size_label": pd.Series(dtype="object"),
+                    "datetime": pd.Series(dtype="datetime64[ns]"),
+                }
+            )
+
+            preprocess_df.build_aggregations(
+                users_df,
+                sessions_df,
+                entries_df,
+                files_df,
+                out_dir,
+                min_date=date(2021, 12, 1),
+                max_date=date(2025, 3, 21),
+            )
+            country_daily = pd.read_csv(os.path.join(out_dir, "agg_country_daily.csv"))
+            kr_row = country_daily[country_daily["country"] == "Republic of Korea"].iloc[0]
+            self.assertEqual(kr_row["iso_alpha"], "KOR")
+            self.assertNotIn("Korea, Republic of", set(country_daily["country"]))
 
 
 if __name__ == "__main__":

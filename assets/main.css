@@ -556,11 +556,10 @@ body {
     block-size: 460px;
 }
 
-#country-other {
+#country-treemap {
     block-size: 920px;
 }
 
-#country-pie,
 #version-pie,
 #os-pie,
 #file-type-pie,

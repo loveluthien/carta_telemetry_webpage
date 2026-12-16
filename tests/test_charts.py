@@ -80,8 +80,7 @@ class TestCharts(unittest.TestCase):
 
         for sd, ed in (("2024-01-01", "2024-01-31"), ("2030-01-01", "2030-01-31")):
             charts.build_country_map_figure(self.country_df, sd, ed, "plotly")
-            charts.build_country_pie_figure(self.country_df, sd, ed, "plotly")
-            charts.build_other_country_figure(self.country_df, sd, ed, "plotly")
+            charts.build_country_treemap_figure(self.country_df, sd, ed, "plotly")
             charts.build_version_pie_figure(self.sessions_df, sd, ed, "", "plotly")
             charts.build_os_pie_figure(self.sessions_df, sd, ed, "", "plotly")
             charts.build_os_detail_sunburst_figure(self.sessions_df, sd, ed, "", "plotly")

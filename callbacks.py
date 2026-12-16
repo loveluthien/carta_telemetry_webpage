@@ -13,14 +13,13 @@ from dash_bootstrap_templates import ThemeSwitchAIO
 from charts import (
     build_action_bar_figure,
     build_country_map_figure,
-    build_country_pie_figure,
+    build_country_treemap_figure,
     build_file_shape_figure,
     build_file_size_bar_figure,
     build_file_size_pie_figure,
     build_file_type_pie_figure,
     build_os_detail_sunburst_figure,
     build_os_pie_figure,
-    build_other_country_figure,
     build_users_timeseries_figure,
     build_version_pie_figure,
 )
@@ -303,14 +302,9 @@ def update_country_map_chart(start_date, end_date, toggle):
     return build_country_map_figure(country_daily_df, start_date, end_date, get_theme(toggle))
 
 
-@app.callback(Output("country-pie", "figure"), _DATE_THEME_INPUTS)
-def update_country_pie_chart(start_date, end_date, toggle):
-    return build_country_pie_figure(country_daily_df, start_date, end_date, get_theme(toggle))
-
-
-@app.callback(Output("country-other", "figure"), _DATE_THEME_INPUTS)
-def update_other_country_chart(start_date, end_date, toggle):
-    return build_other_country_figure(country_daily_df, start_date, end_date, get_theme(toggle))
+@app.callback(Output("country-treemap", "figure"), _DATE_THEME_INPUTS)
+def update_country_treemap_chart(start_date, end_date, toggle):
+    return build_country_treemap_figure(country_daily_df, start_date, end_date, get_theme(toggle))
 
 
 # ---------------------------------------------------------------------------
