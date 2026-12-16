@@ -12,7 +12,7 @@ class TestConstants(unittest.TestCase):
     def test_country_options_and_tracked_countries(self):
         codes = [code for _, code in constants.COUNTRY_OPTIONS if code]
         self.assertEqual(constants.TRACKED_COUNTRIES, codes)
-        self.assertEqual(constants.TRACKED_COUNTRIES, ["ZA", "TW", "US"])
+        self.assertEqual(constants.TRACKED_COUNTRIES, ["AU", "CA", "ZA", "TW", "US"])
 
     def test_size_labels_and_ranges(self):
         self.assertEqual(len(constants.SIZE_RANGES), len(constants.SIZE_LABELS) + 1)

@@ -18,6 +18,8 @@ def load_config(path: str = "config") -> configparser.ConfigParser:
 INIT_DATE: date = date(2021, 12, 1)
 
 COUNTRY_OPTIONS: list[tuple[str, str]] = [
+    ("Australia", "AU"),
+    ("Canada", "CA"),
     ("South Africa", "ZA"),
     ("Taiwan", "TW"),
     ("United States", "US"),
