@@ -6,8 +6,8 @@ from datetime import datetime
 
 import dash_bootstrap_components as dbc
 from dash import dcc, html
-from dash_bootstrap_templates import ThemeSwitchAIO
 
+from app import URL_BASE_PATHNAME
 from constants import COUNTRY_OPTIONS
 from data import (
     opt_in_frac,
@@ -22,6 +22,7 @@ from data import (
 # ---------------------------------------------------------------------------
 
 GRAPH_CONFIG = {"displaylogo": False, "responsive": True}
+COUNTRY_MAP_CONFIG = {**GRAPH_CONFIG, "topojsonURL": f"{URL_BASE_PATHNAME}_themes/"}
 
 OPT_IN_PCT = f"{opt_in_frac * 100:.1f}%"
 OPT_IN_DISCLAIMER = f"{OPT_IN_PCT} users who allowed to share the telemetry data"
@@ -111,7 +112,7 @@ home_tab = html.Div(
 country_tab = html.Div(
     [
         html.Div(
-            dcc.Graph(id="country-map", config=GRAPH_CONFIG),
+            dcc.Graph(id="country-map", config=COUNTRY_MAP_CONFIG),
             className="chart-card",
         ),
         html.Div(
@@ -329,6 +330,7 @@ def serve_layout():
         [
             # Fires once on page load (data=None); triggers OS dark-mode detection
             dcc.Store(id="os-theme-store", storage_type="memory"),
+            dcc.Store(id="theme-stylesheet-dummy", storage_type="memory"),
             html.Div(
                 [
                     html.Header(
@@ -353,9 +355,29 @@ def serve_layout():
                                 className="brand-block",
                             ),
                             html.Div(
-                                ThemeSwitchAIO(
-                                    aio_id="theme",
-                                    themes=[dbc.themes.COSMO, dbc.themes.CYBORG],
+                                html.Span(
+                                    [
+                                        dbc.Label(
+                                            html.Span(
+                                                className="theme-icon theme-icon-moon",
+                                                **{"aria-hidden": "true"},
+                                            ),
+                                            html_for="theme-switch",
+                                        ),
+                                        dbc.Switch(
+                                            id="theme-switch",
+                                            value=True,
+                                            className="d-inline-block ms-1",
+                                        ),
+                                        dbc.Label(
+                                            html.Span(
+                                                className="theme-icon theme-icon-sun",
+                                                **{"aria-hidden": "true"},
+                                            ),
+                                            html_for="theme-switch",
+                                        ),
+                                    ],
+                                    className="theme-switch-inner",
                                 ),
                                 className="theme-toggle-pill",
                             ),
