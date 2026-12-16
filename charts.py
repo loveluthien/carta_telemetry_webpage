@@ -75,18 +75,32 @@ def _style_donut_pie(
     fig: go.Figure,
     title: str,
     theme: str,
-    textinfo: str | None = None,
+    textinfo: str = "percent",
+    pie_domain_x: tuple[float, float] = (0.0, 0.66),
+    legend_x: float = 0.70,
 ) -> go.Figure:
-    """Apply consistent donut pie styling across all pie figures."""
-    trace_kwargs = {"insidetextorientation": "horizontal"}
-    if textinfo is not None:
-        trace_kwargs["textinfo"] = textinfo
-    fig.update_traces(**trace_kwargs)
+    """Apply consistent fixed-domain inside-label donut styling with a side legend."""
+    fig.update_traces(
+        insidetextorientation="horizontal",
+        textposition="inside",
+        textinfo=textinfo,
+        automargin=False,
+        domain=dict(x=list(pie_domain_x), y=[0.0, 1.0]),
+    )
     fig.update_layout(
         title_text=title,
         template=theme,
-        showlegend=False,
-        margin={"r": 12, "t": 52, "l": 12, "b": 12},
+        showlegend=True,
+        legend=dict(
+            orientation="v",
+            yanchor="middle",
+            y=0.5,
+            xanchor="left",
+            x=legend_x,
+            font=dict(size=12),
+        ),
+        uniformtext=dict(minsize=11, mode="hide"),
+        margin={"r": 16, "t": 52, "l": 16, "b": 16},
     )
     return _apply_transparent_surface(fig, theme)
 
@@ -150,14 +164,19 @@ def build_country_pie_figure(
         template=theme,
     )
     return _style_donut_pie(
-        fig, "Top 10 countries", theme, textinfo="percent+value+label"
+        fig,
+        "Top 10 countries",
+        theme,
+        textinfo="percent",
+        pie_domain_x=(0.14, 0.64),
+        legend_x=0.68,
     )
 
 
 def build_other_country_figure(
     country_daily_df: pd.DataFrame, start_date, end_date, theme: str
 ) -> go.Figure:
-    """Build the bar chart detailing countries outside the top-N."""
+    """Build a treemap detailing countries outside the top-N."""
     dark = _is_dark_theme(theme)
     sliced = slice_by_date_and_country(country_daily_df, start_date, end_date)
     counts = (
@@ -170,34 +189,43 @@ def build_other_country_figure(
     other_countries = counts.iloc[SHOWED_COUNTRY_NUM:].reset_index()
     other_countries.columns = ["country", "count"]
 
-    pct = (
-        (other_countries["count"] / total * 100).to_numpy()
-        if total > 0
-        else np.zeros(len(other_countries))
-    )
-    fig = px.bar(
+    if other_countries.empty or total <= 0:
+        fig = go.Figure()
+        fig.update_layout(
+            title_text="Details of others",
+            template=theme,
+            margin={"r": 12, "t": 52, "l": 12, "b": 12},
+        )
+        return _apply_transparent_surface(fig, theme)
+
+    other_countries["pct"] = other_countries["count"] / total * 100
+    fig = px.treemap(
         other_countries,
-        x="country",
-        y=pct,
-        text="count",
-        labels={"y": "%", "x": "Country", "text": "Count"},
-        hover_data=["country"],
+        path=["country"],
+        values="count",
+        custom_data=["pct"],
         template=theme,
     )
     fig.update_traces(
-        marker_color="#38bdf8" if dark else "#2563eb",
-        textfont_size=11,
-        textangle=0,
-        textposition="outside",
-        cliponaxis=False,
+        root_color="rgba(0,0,0,0)",
+        texttemplate="<b>%{label}</b><br>%{value:,} (%{customdata[0]:.2f}%)",
+        hovertemplate=(
+            "<b>%{label}</b><br>"
+            "Computers: %{value:,}<br>"
+            "Share of total: %{customdata[0]:.2f}%<extra></extra>"
+        ),
+        marker=dict(
+            line=dict(
+                width=1,
+                color="#0b1120" if dark else "#ffffff",
+            )
+        ),
     )
     fig.update_layout(
-        title_text="Details of others",
-        xaxis_tickangle=45,
-        xaxis_title=None,
-        margin={"r": 16, "t": 56, "l": 52, "b": 72},
+        title_text=f"Details of others ({len(other_countries)} countries)",
+        uniformtext=dict(minsize=10, mode="hide"),
+        margin={"r": 12, "t": 52, "l": 12, "b": 12},
     )
-    fig.update_yaxes(gridcolor="rgba(148, 163, 184, 0.2)")
     return _apply_transparent_surface(fig, theme)
 
 
@@ -328,9 +356,7 @@ def build_version_pie_figure(
         hole=0.4,
         template=theme,
     )
-    return _style_donut_pie(
-        fig, "Version distribution", theme, textinfo="value+percent+label"
-    )
+    return _style_donut_pie(fig, "Version distribution", theme)
 
 
 def build_os_pie_figure(
@@ -358,9 +384,7 @@ def build_os_pie_figure(
         hole=0.4,
         template=theme,
     )
-    return _style_donut_pie(
-        fig, "Platform distribution", theme, textinfo="value+percent+label"
-    )
+    return _style_donut_pie(fig, "Platform distribution", theme)
 
 
 def build_os_detail_sunburst_figure(

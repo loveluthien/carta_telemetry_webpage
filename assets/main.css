@@ -552,8 +552,15 @@ body {
 }
 
 /* Explicit responsive heights per chart role */
+#country-map {
+    block-size: 460px;
+}
+
+#country-other {
+    block-size: 920px;
+}
+
 #country-pie,
-#country-map,
 #version-pie,
 #os-pie,
 #file-type-pie,
@@ -561,7 +568,6 @@ body {
     block-size: 400px;
 }
 
-#country-other,
 #file-size-bar,
 #action-bar {
     block-size: 350px;

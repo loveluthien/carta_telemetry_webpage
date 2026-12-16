@@ -111,17 +111,12 @@ home_tab = html.Div(
 country_tab = html.Div(
     [
         html.Div(
-            [
-                html.Div(
-                    dcc.Graph(id="country-pie", config=GRAPH_CONFIG),
-                    className="chart-card",
-                ),
-                html.Div(
-                    dcc.Graph(id="country-map", config=GRAPH_CONFIG),
-                    className="chart-card",
-                ),
-            ],
-            className="charts-grid-2",
+            dcc.Graph(id="country-map", config=GRAPH_CONFIG),
+            className="chart-card",
+        ),
+        html.Div(
+            dcc.Graph(id="country-pie", config=GRAPH_CONFIG),
+            className="chart-card",
         ),
         html.Div(
             dcc.Graph(id="country-other", config=GRAPH_CONFIG),
