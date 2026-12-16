@@ -1,4 +1,16 @@
 bind='0.0.0.0:8051'
 pidfile='gunicorn_pid'
+workers=2
+threads=4
+worker_class='gthread'
 reload=True
-reload_extra_files=['./processed_data/missing_data_dates.csv', './processed_data/processed_entries.csv', './processed_data/processed_files.csv', './processed_data/processed_sessions.csv', './processed_data/processed_spectral.csv', './processed_data/processed_users.csv']
+reload_extra_files=[
+    './processed_data/missing_data_dates.csv',
+    './processed_data/agg_summary.json',
+    './processed_data/agg_country_daily.csv',
+    './processed_data/agg_users_timeseries.csv',
+    './processed_data/agg_sessions_daily.csv',
+    './processed_data/agg_files_daily.csv',
+    './processed_data/agg_file_shape_daily.csv',
+    './processed_data/agg_actions_daily.csv',
+]
