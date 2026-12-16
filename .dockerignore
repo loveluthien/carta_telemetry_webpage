@@ -11,3 +11,4 @@ run_mongodb.sh
 test.ipynb
 tests/
 users_csv/
+venv/

@@ -11,6 +11,10 @@ import callbacks  # noqa: F401 — registers all callbacks as a side-effect
 
 app.layout = serve_layout
 
+# Pre-register Dash component suites in each Gunicorn worker before serving requests
+with server.test_request_context("/"):
+    app.index()
+
 if __name__ == "__main__":
     from constants import load_config
 
