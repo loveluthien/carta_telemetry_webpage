@@ -7,8 +7,7 @@ side-effect (standard Dash pattern for multi-file apps).
 
 from datetime import datetime, timedelta
 
-from dash import Input, Output, State, ctx, dcc, html, no_update
-from dash_bootstrap_templates import ThemeSwitchAIO
+from dash import ClientsideFunction, Input, Output, State, ctx, dcc, html, no_update
 
 from charts import (
     build_action_bar_figure,
@@ -58,14 +57,14 @@ from app import app
 _DATE_THEME_INPUTS = [
     Input("date-picker", "start_date"),
     Input("date-picker", "end_date"),
-    Input(ThemeSwitchAIO.ids.switch("theme"), "value"),
+    Input("theme-switch", "value"),
 ]
 
 _FILTERED_CHART_INPUTS = [
     Input("date-picker", "start_date"),
     Input("date-picker", "end_date"),
     Input("country-item", "value"),
-    Input(ThemeSwitchAIO.ids.switch("theme"), "value"),
+    Input("theme-switch", "value"),
 ]
 
 _USERS_CHART_INPUTS = [
@@ -77,7 +76,7 @@ _USERS_CHART_INPUTS = [
     Input("legend-fontsize", "value"),
     Input("x-tick-fontsize", "value"),
     Input("y-tick-fontsize", "value"),
-    Input(ThemeSwitchAIO.ids.switch("theme"), "value"),
+    Input("theme-switch", "value"),
 ]
 
 
@@ -286,7 +285,7 @@ def set_date_range(n_today, n_1m, n_3m, n_6m, n_1y, n_all, start_date, end_date)
 
 @app.callback(
     Output("app-theme-wrapper", "className"),
-    Input(ThemeSwitchAIO.ids.switch("theme"), "value"),
+    Input("theme-switch", "value"),
 )
 def toggle_theme_class(toggle):
     return "" if toggle else "dark-mode"
@@ -471,20 +470,21 @@ def update_action_bar_chart(start_date, end_date, country_value, toggle):
 
 
 # ---------------------------------------------------------------------------
-# Clientside: auto-detect OS dark mode on page load
+# Clientside: OS dark-mode detection & local stylesheet switching (CSP-safe)
 # ---------------------------------------------------------------------------
-# The dcc.Store "os-theme-store" fires once on mount with data=None.
-# We check window.matchMedia and set the ThemeSwitchAIO value accordingly.
-# True  → light (COSMO), False → dark (CYBORG)
+# Functions live in assets/clientside.js under window.dash_clientside.telemetry
+# so no inline <script> blocks are emitted.
+# True -> light (cosmo.min.css), False -> dark (cyborg.min.css)
 app.clientside_callback(
-    """
-    function(data) {
-        var prefersDark = window.matchMedia &&
-                          window.matchMedia('(prefers-color-scheme: dark)').matches;
-        return !prefersDark;
-    }
-    """,
-    Output(ThemeSwitchAIO.ids.switch("theme"), "value"),
+    ClientsideFunction(namespace="telemetry", function_name="detectOsTheme"),
+    Output("theme-switch", "value"),
     Input("os-theme-store", "data"),
+    prevent_initial_call=False,
+)
+
+app.clientside_callback(
+    ClientsideFunction(namespace="telemetry", function_name="switchStylesheet"),
+    Output("theme-stylesheet-dummy", "data"),
+    Input("theme-switch", "value"),
     prevent_initial_call=False,
 )
