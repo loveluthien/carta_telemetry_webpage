@@ -1,297 +1,769 @@
-html {
-    height: 100vh;
+/* ==========================================================================
+   CARTA Telemetry Dashboard — Design System & Layout
+   ========================================================================== */
 
-    [id=react-entry-point] {
-        margin : 10px 5px 5px 5px;
-        height: 95%;
-    }
-    
-    [id=tabs-selection] {
-        margin : 10px 0px;
-    }
-    
-    [id=tabs-content] {
+:root {
+    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 
-        .home {
-            height: 90vh;
-            font-family: Arial;
+    --bg-canvas: #f8fafc;
+    --bg-surface: #ffffff;
+    --bg-elevated: #f1f5f9;
+    --bg-hover: #e2e8f0;
 
-            h1 {
-                position: absolute;
-                top: 30%;
-                left: 20%;
-                font-weight: bold;
-                font-size: 7vh;
-            }
+    --border-subtle: #e2e8f0;
+    --border-strong: #cbd5e1;
 
-            h2 {
-                position: absolute;
-                top: 40%;
-                left: 35%;
-                font-size: 3vh;
-            }
+    --text-primary: #0f172a;
+    --text-secondary: #475569;
+    --text-muted: #64748b;
 
-            h3 {
-                position: absolute;
-                top: 45%;
-                left: 70%;
-                font-size: 2vh;
-                font-style: italic;
-            }
+    --accent: #2563eb;
+    --accent-hover: #1d4ed8;
+    --accent-soft: rgba(37, 99, 235, 0.1);
+    --accent-contrast: #ffffff;
 
-            p {
-                position: absolute;
-                top: 55%;
-                left: 50%;
-                font-size: 1.2vh;
-            }
-        }
-        
-        .country-row1 {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: space-evenly;
-            margin: 10px;
+    --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+    --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.07);
 
-            [id=country-pie] {
-                margin: 10px;
-                height: 45vh;
-                width: 40vw;
-            }
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 14px;
 
-            [id=country-map] {
-                margin: 10px;
-                height: 40vh;
-                width: 40vw;
-            }
-
-            [id=country-other] {
-                margin: 10px;
-                height: 30vh;
-                width: 95vw;
-            }
-        }
-
-        .users-row2 {
-
-            [id=tabs-counts-selection-parent] {
-                margin: 40px 10px;
-            }
-
-            [id=users-unique-IP] {
-                margin: 10px;
-                height: 60vh;
-                width: 80vw;
-            }
-
-            [id=users-uuid] {
-                margin: 10px;
-                height: 60vh;
-                width: 80vw;
-            }
-
-            [id=users-active-IP] {
-                margin: 10px;
-                height: 60vh;
-                width: 80vw;
-            }
-
-            [id=users-session] {
-                margin: 10px;
-                height: 60vh;
-                width: 80vw;
-            }
-        }
-
-        .version-os-row1 {
-            [id=tabs-versions-selection-parent] {
-                margin: 40px 10px;
-            }
-
-            [id=tabs-versions-content] {
-                display: flex;
-                flex-wrap: wrap;
-                width: 80vw;
-                
-                [id=version-pie] {
-                    margin: 10px;
-                    padding: 20px 0px;
-                    height: 40vh;
-                    width: 35vw;
-                }
-    
-                [id=os-pie] {
-                    margin: 10px;
-                    padding: 20px 0px;
-                    height: 40vh;
-                    width: 35vw;
-                }
-
-                [id=os_detail-pie] {
-                    margin: 10px;
-                    height: 70vh;
-                    width: 70vw;
-                }
-            }
-        }
-
-        .file-row1 {
-            [id=tabs-files-selection-parent] {
-                margin: 40px 10px;
-            }
-
-            [id=tabs-files-content] {
-                display: flex;
-                flex-wrap: wrap;
-                width: 80vw;
-                
-                [id=file-type-pie] {
-                    margin: 10px;
-                    height: 40vh;
-                    width: 35vw;
-                }
-    
-                [id=file-size-pie] {
-                    margin: 10px;
-                    height: 40vh;
-                    width: 35vw;
-                }
-
-                [id=file-size-bar] {
-                    margin: 10px;
-                    height: 30vh;
-                    width: 75vw;
-                }
-
-                [id=file-shape] {
-                    margin: 10px;
-                    height: 65vh;
-                    width: 75vw;
-                }
-
-                [id=action-bar] {
-                    margin: 10px;
-                    height: 40vh;
-                    width: 80vw;
-                }
-            }
-        }
-
-    }
-    
-    .form-check {
-        padding: 1px;
-    }
-    
-    .row {
-        margin: 10px;
-    }
-    
-    [id=tabs-content] {
-        height: 80%;
-    }
+    color-scheme: light;
+    scrollbar-gutter: stable;
+    accent-color: var(--accent);
 }
 
-/* Normalize button padding between COSMO and CYBORG themes to prevent layout shift */
+:root:has(#app-theme-wrapper.dark-mode) {
+    color-scheme: dark;
+}
+
+#app-theme-wrapper.dark-mode {
+    --bg-canvas: #0b1120;
+    --bg-surface: #111827;
+    --bg-elevated: #1e293b;
+    --bg-hover: #283548;
+
+    --border-subtle: #1f2937;
+    --border-strong: #334155;
+
+    --text-primary: #f1f5f9;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
+
+    --accent: #38bdf8;
+    --accent-hover: #7dd3fc;
+    --accent-soft: rgba(56, 189, 248, 0.14);
+    --accent-contrast: #082f49;
+
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+    --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.4);
+
+    color-scheme: dark;
+}
+
+/* Base reset & typography ------------------------------------------------- */
+
+html,
+body {
+    margin: 0;
+    padding: 0;
+    min-block-size: 100dvb;
+    font-family: var(--font-sans);
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
+}
+
+#app-theme-wrapper {
+    min-block-size: 100dvb;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.app-shell {
+    max-inline-size: 1600px;
+    margin-inline: auto;
+    padding: clamp(0.75rem, 1.8vw, 1.5rem);
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+/* Top header bar ---------------------------------------------------------- */
+
+.app-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.25rem;
+    padding: 0.85rem 1.25rem;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+}
+
+.brand-block {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    min-inline-size: 0;
+}
+
+.brand-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.35rem 0.7rem;
+    border-radius: var(--radius-md);
+    background-color: var(--accent);
+    color: var(--accent-contrast);
+    font-weight: 800;
+    font-size: 0.95rem;
+    letter-spacing: 0.06em;
+    flex-shrink: 0;
+}
+
+.brand-text {
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+}
+
+.brand-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1.25;
+}
+
+.brand-subtitle {
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+    line-height: 1.3;
+}
+
+.theme-toggle-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.35rem 0.85rem;
+    border-radius: 999px;
+    background-color: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    flex-shrink: 0;
+}
+
+.theme-toggle-pill > *,
+.theme-toggle-pill span,
+.theme-toggle-pill .d-flex {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 0.55rem !important;
+    margin: 0 !important;
+}
+
+.theme-toggle-pill label {
+    margin: 0 !important;
+    line-height: 1 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+}
+
+.theme-toggle-pill .form-check {
+    margin: 0 !important;
+    min-height: 0 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+}
+
+.theme-toggle-pill .form-switch {
+    padding-left: 0 !important;
+    margin: 0 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+}
+
+.theme-toggle-pill .form-switch .form-check-input {
+    float: none !important;
+    margin: 0 !important;
+    width: 2.25rem !important;
+    height: 1.2rem !important;
+    border-radius: 999px !important;
+    cursor: pointer;
+}
+
+/* Global filter toolbar --------------------------------------------------- */
+
+.filter-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.85rem 1.5rem;
+    padding: 0.8rem 1.15rem;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+}
+
+.filter-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.65rem;
+    min-inline-size: 0;
+}
+
+.filter-label,
+.control-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+
+.date-controls-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+/* DatePickerRange (react-dates) */
+.DateRangePicker {
+    display: inline-block;
+}
+
+.DateRangePickerInput {
+    display: inline-flex !important;
+    align-items: center !important;
+    flex-wrap: nowrap !important;
+    background-color: var(--bg-elevated) !important;
+    border: 1px solid var(--border-strong) !important;
+    border-radius: var(--radius-md) !important;
+    padding: 2px 6px !important;
+}
+
+.DateRangePickerInput__withBorder {
+    border: 1px solid var(--border-strong) !important;
+}
+
+.DateInput {
+    width: auto !important;
+    background: transparent !important;
+}
+
+.DateInput_input {
+    width: 108px !important;
+    padding: 4px 6px !important;
+    font-size: 0.84rem !important;
+    font-weight: 500 !important;
+    font-variant-numeric: tabular-nums !important;
+    line-height: 1.4 !important;
+    background: transparent !important;
+    color: var(--text-primary) !important;
+    border-bottom: 2px solid transparent !important;
+    text-align: center !important;
+}
+
+.DateInput_input__focused {
+    border-bottom-color: var(--accent) !important;
+}
+
+.DateRangePickerInput_arrow {
+    padding: 0 4px !important;
+    display: inline-flex;
+    align-items: center;
+}
+
+.DateRangePickerInput_arrow_svg {
+    fill: var(--text-secondary) !important;
+    width: 15px !important;
+    height: 15px !important;
+}
+
+/* Calendar popup dark mode support */
+.dark-mode .DateRangePicker_picker,
+.dark-mode .DayPicker,
+.dark-mode .CalendarMonth,
+.dark-mode .CalendarMonthGrid {
+    background-color: var(--bg-surface) !important;
+    color: var(--text-primary) !important;
+}
+
+.dark-mode .CalendarMonth_caption,
+.dark-mode .DayPicker_weekHeader {
+    color: var(--text-primary) !important;
+}
+
+.dark-mode .CalendarDay__default {
+    background-color: var(--bg-elevated) !important;
+    color: var(--text-primary) !important;
+    border-color: var(--border-subtle) !important;
+}
+
+.dark-mode .CalendarDay__selected,
+.dark-mode .CalendarDay__selected_span {
+    background-color: var(--accent) !important;
+    color: var(--accent-contrast) !important;
+    border-color: var(--accent) !important;
+}
+
+/* Segmented buttons & presets --------------------------------------------- */
+
 .btn {
-    padding: .375rem .75rem !important;
+    white-space: nowrap;
+    font-size: 0.82rem !important;
+    font-weight: 500 !important;
+    padding: 0.36rem 0.72rem !important;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
-/* Make outline-secondary buttons more visible in dark mode */
-.dark-mode .btn-outline-secondary {
-    color: #adb5bd !important;
-    border-color: #adb5bd !important;
+.preset-group .btn,
+.segmented-group .btn,
+#btn-today {
+    border-color: var(--border-strong) !important;
+    color: var(--text-secondary) !important;
+    background-color: var(--bg-surface) !important;
 }
 
-.dark-mode .btn-outline-secondary:hover {
-    color: #fff !important;
-    background-color: #6c757d !important;
-    border-color: #adb5bd !important;
+.preset-group .btn:hover,
+.segmented-group .btn:hover,
+#btn-today:hover {
+    background-color: var(--bg-elevated) !important;
+    color: var(--text-primary) !important;
+    border-color: var(--accent) !important;
 }
 
-.dark-mode .btn-outline-secondary.active,
-.dark-mode .btn-outline-secondary:active {
-    color: #fff !important;
-    background-color: #6c757d !important;
-    border-color: #adb5bd !important;
+.segmented-group .btn.active,
+.segmented-group .btn-check:checked + .btn {
+    background-color: var(--accent) !important;
+    border-color: var(--accent) !important;
+    color: var(--accent-contrast) !important;
+    font-weight: 600 !important;
 }
 
-/* Dark mode for dcc.Tabs */
-.dark-mode .tab-container {
-    background-color: #060606 !important;
-    border-bottom-color: #444 !important;
+.radio-group .form-check {
+    padding: 0;
+    margin: 0;
 }
 
-.dark-mode .tab {
-    background-color: #1a1a1a !important;
-    color: #888 !important;
-    border-color: #444 !important;
-    border-top: 3px solid transparent !important;
+/* Main navigation tabs ---------------------------------------------------- */
+
+.nav-shell {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: 0 0.75rem;
+    box-shadow: var(--shadow-sm);
+    overflow-x: auto;
 }
 
-.dark-mode .tab:hover {
-    background-color: #2a2a2a !important;
-    color: #ccc !important;
+.nav-shell .tab-container {
+    background-color: transparent !important;
+    border-bottom: none !important;
+    display: flex;
+    gap: 0.25rem;
 }
 
-.dark-mode .tab--selected {
-    background-color: #060606 !important;
-    color: #fff !important;
-    border-top: 3px solid #2196F3 !important;
-    border-left-color: #444 !important;
-    border-right-color: #444 !important;
-    border-bottom-color: #060606 !important;
+.nav-shell .tab {
+    background-color: transparent !important;
+    color: var(--text-secondary) !important;
+    border: none !important;
+    border-bottom: 3px solid transparent !important;
+    padding: 0.8rem 1.15rem !important;
+    font-size: 0.9rem !important;
+    font-weight: 500 !important;
+    white-space: nowrap;
+    transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
 }
 
-.dark-mode .tab-content {
-    background-color: #060606 !important;
+.nav-shell .tab:hover {
+    color: var(--text-primary) !important;
+    background-color: var(--bg-elevated) !important;
 }
 
-/* Vertical tabs (used in Users, Versions, Files tabs) */
-.dark-mode .tab--vert {
-    background-color: #1a1a1a !important;
-    color: #888 !important;
-    border-color: #444 !important;
+.nav-shell .tab--selected {
+    color: var(--accent) !important;
+    font-weight: 600 !important;
+    border-bottom: 3px solid var(--accent) !important;
+    background-color: transparent !important;
 }
 
-.dark-mode .tab--vert:hover {
-    background-color: #2a2a2a !important;
-    color: #ccc !important;
+.main-content {
+    min-inline-size: 0;
 }
 
-.dark-mode .tab--vert.tab--selected {
-    background-color: #060606 !important;
-    color: #fff !important;
-    border-left: 3px solid #2196F3 !important;
-    border-right-color: #060606 !important;
+/* Home tab hero & KPI grid ------------------------------------------------ */
+
+.home-view {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    padding-block: 0.5rem 1.5rem;
 }
 
-/* Dark mode for dcc.DatePickerRange (react-dates) */
-.dark-mode .DateRangePicker,
-.dark-mode .DateRangePickerInput,
-.dark-mode .DateRangePickerInput__withBorder,
-.dark-mode .DateInput {
-    background-color: #1a1a1a !important;
-    border-color: #444 !important;
+.hero-card {
+    background: linear-gradient(
+        135deg,
+        var(--bg-surface) 0%,
+        var(--bg-elevated) 100%
+    );
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: clamp(1.75rem, 4vw, 3rem) clamp(1.5rem, 4vw, 2.75rem);
+    box-shadow: var(--shadow-md);
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
 }
 
-.dark-mode .DateInput_input {
-    background-color: #1a1a1a !important;
-    color: #fff !important;
-    border-bottom-color: #444 !important;
+.hero-eyebrow {
+    display: inline-block;
+    align-self: flex-start;
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+    background-color: var(--accent-soft);
+    color: var(--accent);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
 }
 
-.dark-mode .DateInput_input__focused {
-    border-bottom-color: #2196F3 !important;
+.hero-title {
+    margin: 0.25rem 0 0;
+    font-size: clamp(2.25rem, 1.5rem + 3vw, 4rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+    color: var(--text-primary);
 }
 
-.dark-mode .DateRangePickerInput_arrow_svg {
-    fill: #aaa !important;
+.hero-subtitle {
+    margin: 0;
+    font-size: clamp(1.25rem, 1rem + 1vw, 1.85rem);
+    font-weight: 500;
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
 }
 
-/* Dark mode for number input fields (font size controls in Users tab) */
-.dark-mode input.dash-input {
-    background-color: #1a1a1a !important;
-    color: #fff !important;
-    border-color: #444 !important;
+.hero-description {
+    margin: 0.25rem 0 0;
+    max-inline-size: 62ch;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    color: var(--text-muted);
+}
+
+.kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+    gap: 1rem;
+}
+
+.kpi-card {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: 1.25rem 1.4rem;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+
+.kpi-label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+}
+
+.kpi-value {
+    font-size: clamp(1.5rem, 1.2rem + 1.1vw, 2.1rem);
+    font-weight: 700;
+    color: var(--text-primary);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+}
+
+.kpi-meta {
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+}
+
+.kpi-dates {
+    font-variant-numeric: tabular-nums;
+}
+
+.disclaimer-card {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 0.9rem 1.25rem;
+}
+
+.disclaimer-text {
+    margin: 0;
+    font-size: 0.82rem;
+    line-height: 1.6;
+    color: var(--text-secondary);
+}
+
+/* Charts & tab stacks ----------------------------------------------------- */
+
+.tab-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+    min-inline-size: 0;
+}
+
+.charts-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+    gap: 1.15rem;
+    min-inline-size: 0;
+}
+
+.chart-card {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: 0.75rem 0.9rem;
+    box-shadow: var(--shadow-sm);
+    min-inline-size: 0;
+}
+
+.chart-card .dash-graph {
+    inline-size: 100%;
+}
+
+/* Explicit responsive heights per chart role */
+#country-pie,
+#country-map,
+#version-pie,
+#os-pie,
+#file-type-pie,
+#file-size-pie {
+    block-size: 400px;
+}
+
+#country-other,
+#file-size-bar,
+#action-bar {
+    block-size: 350px;
+}
+
+#users-unique-IP,
+#users-uuid,
+#users-active-IP,
+#users-session,
+#file-shape {
+    block-size: 540px;
+}
+
+#os_detail-pie {
+    block-size: 580px;
+}
+
+.tab-caption {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 0.7rem 1rem;
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+}
+
+.tab-caption p {
+    margin: 0;
+}
+
+/* Users controls bar ------------------------------------------------------ */
+
+.users-controls-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.85rem 1.25rem;
+    padding: 0.75rem 1.15rem;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+}
+
+.control-cluster {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.65rem;
+}
+
+.font-controls-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+.font-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.25rem 0.55rem;
+    background-color: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+}
+
+.font-pill label {
+    margin: 0;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.font-input {
+    inline-size: 56px;
+    padding: 0.2rem 0.35rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background-color: var(--bg-surface);
+    color: var(--text-primary);
+    font-size: 0.82rem;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+}
+
+/* Sidebar sub-tab layout -------------------------------------------------- */
+
+.sidebar-layout {
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr);
+    gap: 1.15rem;
+    align-items: start;
+}
+
+.sidebar-nav {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: 0.5rem;
+    box-shadow: var(--shadow-sm);
+}
+
+.sub-tab-panel {
+    min-inline-size: 0;
+}
+
+.sidebar-nav .tab-container,
+.sidebar-nav .tab-container--vert {
+    background-color: transparent !important;
+    border: none !important;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    width: 100%;
+}
+
+.sidebar-nav .tab,
+.sidebar-nav .tab--vert {
+    background-color: transparent !important;
+    color: var(--text-secondary) !important;
+    border: none !important;
+    border-left: 3px solid transparent !important;
+    border-radius: var(--radius-md);
+    padding: 0.65rem 0.85rem !important;
+    font-size: 0.88rem !important;
+    font-weight: 500 !important;
+    text-align: left !important;
+    width: 100% !important;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.sidebar-nav .tab:hover,
+.sidebar-nav .tab--vert:hover {
+    background-color: var(--bg-elevated) !important;
+    color: var(--text-primary) !important;
+}
+
+.sidebar-nav .tab--selected,
+.sidebar-nav .tab--vert.tab--selected {
+    background-color: var(--accent-soft) !important;
+    color: var(--accent) !important;
+    border-left: 3px solid var(--accent) !important;
+    font-weight: 600 !important;
+}
+
+.sidebar-nav .tab-container--vert .tab:last-of-type,
+.sidebar-nav .tab-container .tab:last-of-type,
+.sidebar-nav .tab--vert:last-of-type {
+    border-bottom: none !important;
+}
+
+/* Responsive breakpoint --------------------------------------------------- */
+
+@media (max-width: 900px) {
+    .sidebar-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .sidebar-nav .tab-container,
+    .sidebar-nav .tab-container--vert {
+        flex-direction: row;
+        flex-wrap: wrap;
+    }
+
+    .sidebar-nav .tab,
+    .sidebar-nav .tab--vert {
+        width: auto !important;
+        border-left: none !important;
+        border-bottom: 3px solid transparent !important;
+    }
+
+    .sidebar-nav .tab--selected,
+    .sidebar-nav .tab--vert.tab--selected {
+        border-left: none !important;
+        border-bottom: 3px solid var(--accent) !important;
+    }
+}
+
+/* Forced Colors / High Contrast accessibility ----------------------------- */
+
+@media (forced-colors: active) {
+    .app-header,
+    .filter-toolbar,
+    .nav-shell,
+    .hero-card,
+    .kpi-card,
+    .chart-card,
+    .sidebar-nav,
+    .users-controls-bar,
+    .disclaimer-card,
+    .tab-caption {
+        border: 1px solid CanvasText;
+        box-shadow: none;
+    }
+
+    .nav-shell .tab--selected,
+    .sidebar-nav .tab--selected,
+    .sidebar-nav .tab--vert.tab--selected {
+        outline: 2px solid Highlight;
+    }
 }

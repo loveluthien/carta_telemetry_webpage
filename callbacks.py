@@ -7,7 +7,7 @@ side-effect (standard Dash pattern for multi-file apps).
 
 from datetime import datetime, timedelta
 
-from dash import Input, Output, State, ctx, dcc, no_update
+from dash import Input, Output, State, ctx, dcc, html, no_update
 from dash_bootstrap_templates import ThemeSwitchAIO
 
 from charts import (
@@ -43,6 +43,7 @@ from helpers import (
     get_theme,
 )
 from layout import (
+    GRAPH_CONFIG,
     OPT_IN_DISCLAIMER,
     OPT_IN_PCT,
     country_tab,
@@ -108,19 +109,27 @@ def render_content(tab):
 )
 def render_counts_content(tab):
     if tab == "unique-IP_tab":
-        return dcc.Graph(id="users-unique-IP"), dcc.Markdown(
-            "Every IP recorded only once since the telemetry started"
-        )
+        graph_id = "users-unique-IP"
+        note = "Every IP recorded only once since the telemetry started"
     elif tab == "uuid_tab":
-        return dcc.Graph(id="users-uuid"), dcc.Markdown(
-            "Unique ID for each computer"
-        )
+        graph_id = "users-uuid"
+        note = "Unique ID for each computer"
     elif tab == "active-IP_tab":
-        return dcc.Graph(id="users-active-IP"), dcc.Markdown(
-            "Unduplicated IPs recorded during the selected period (monthly, weekly, daily)"
-        )
-    return dcc.Graph(id="users-session"), dcc.Markdown(
-        f"Session numbers are from {OPT_IN_PCT} users allowing to share the telemetry data"
+        graph_id = "users-active-IP"
+        note = "Unduplicated IPs recorded during the selected period (monthly, weekly, daily)"
+    else:
+        graph_id = "users-session"
+        note = f"Session numbers are from {OPT_IN_PCT} users allowing to share the telemetry data"
+
+    return html.Div(
+        [
+            html.Div(
+                dcc.Graph(id=graph_id, config=GRAPH_CONFIG),
+                className="chart-card chart-card-tall",
+            ),
+            html.Div(dcc.Markdown(note), className="tab-caption"),
+        ],
+        className="tab-stack",
     )
 
 
@@ -130,15 +139,42 @@ def render_counts_content(tab):
 )
 def render_versions(tab):
     if tab == "version_basic_tab":
-        return (
-            dcc.Graph(id="version-pie"),
-            dcc.Graph(id="os-pie"),
-            dcc.Markdown(
-                f"Platform distribution is based on data from {OPT_IN_DISCLAIMER}"
-            ),
+        return html.Div(
+            [
+                html.Div(
+                    [
+                        html.Div(
+                            dcc.Graph(id="version-pie", config=GRAPH_CONFIG),
+                            className="chart-card",
+                        ),
+                        html.Div(
+                            dcc.Graph(id="os-pie", config=GRAPH_CONFIG),
+                            className="chart-card",
+                        ),
+                    ],
+                    className="charts-grid-2",
+                ),
+                html.Div(
+                    dcc.Markdown(
+                        f"Platform distribution is based on data from {OPT_IN_DISCLAIMER}"
+                    ),
+                    className="tab-caption",
+                ),
+            ],
+            className="tab-stack",
         )
-    return dcc.Graph(id="os_detail-pie"), dcc.Markdown(
-        f"Data from {OPT_IN_DISCLAIMER}"
+    return html.Div(
+        [
+            html.Div(
+                dcc.Graph(id="os_detail-pie", config=GRAPH_CONFIG),
+                className="chart-card chart-card-sunburst",
+            ),
+            html.Div(
+                dcc.Markdown(f"Data from {OPT_IN_DISCLAIMER}"),
+                className="tab-caption",
+            ),
+        ],
+        className="tab-stack",
     )
 
 
@@ -148,20 +184,62 @@ def render_versions(tab):
 )
 def render_files(tab):
     if tab == "file_size_tab":
-        return (
-            dcc.Graph(id="file-type-pie"),
-            dcc.Graph(id="file-size-pie"),
-            dcc.Graph(id="file-size-bar"),
-            dcc.Markdown(
-                f"All figures on this tab are based on data from {OPT_IN_DISCLAIMER}"
-            ),
+        return html.Div(
+            [
+                html.Div(
+                    [
+                        html.Div(
+                            dcc.Graph(id="file-type-pie", config=GRAPH_CONFIG),
+                            className="chart-card",
+                        ),
+                        html.Div(
+                            dcc.Graph(id="file-size-pie", config=GRAPH_CONFIG),
+                            className="chart-card",
+                        ),
+                    ],
+                    className="charts-grid-2",
+                ),
+                html.Div(
+                    dcc.Graph(id="file-size-bar", config=GRAPH_CONFIG),
+                    className="chart-card",
+                ),
+                html.Div(
+                    dcc.Markdown(
+                        f"All figures on this tab are based on data from {OPT_IN_DISCLAIMER}"
+                    ),
+                    className="tab-caption",
+                ),
+            ],
+            className="tab-stack",
         )
     elif tab == "file_shape_tab":
-        return dcc.Graph(id="file-shape"), dcc.Markdown(
-            f"All figures on this tab are based on data from {OPT_IN_DISCLAIMER}"
+        return html.Div(
+            [
+                html.Div(
+                    dcc.Graph(id="file-shape", config=GRAPH_CONFIG),
+                    className="chart-card chart-card-tall",
+                ),
+                html.Div(
+                    dcc.Markdown(
+                        f"All figures on this tab are based on data from {OPT_IN_DISCLAIMER}"
+                    ),
+                    className="tab-caption",
+                ),
+            ],
+            className="tab-stack",
         )
-    return dcc.Graph(id="action-bar"), dcc.Markdown(
-        f"Data from {OPT_IN_DISCLAIMER}"
+    return html.Div(
+        [
+            html.Div(
+                dcc.Graph(id="action-bar", config=GRAPH_CONFIG),
+                className="chart-card",
+            ),
+            html.Div(
+                dcc.Markdown(f"Data from {OPT_IN_DISCLAIMER}"),
+                className="tab-caption",
+            ),
+        ],
+        className="tab-stack",
     )
 
 

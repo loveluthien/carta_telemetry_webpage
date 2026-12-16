@@ -78,6 +78,7 @@ country_daily_df = _load_daily_table(
     "agg_country_daily.csv",
     category_cols=("country", "iso_alpha"),
 )
+total_countries: int = int(country_daily_df["country"].nunique())
 
 sessions_daily_df = _load_daily_table(
     "agg_sessions_daily.csv",

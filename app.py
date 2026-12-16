@@ -13,5 +13,13 @@ from data import LIGHT_THEME
 
 load_figure_template(["cosmo", "cyborg"])
 
-app = dash.Dash(__name__, external_stylesheets=[LIGHT_THEME])
+app = dash.Dash(
+    __name__,
+    title="CARTA Telemetry",
+    external_stylesheets=[LIGHT_THEME],
+    meta_tags=[
+        {"name": "viewport", "content": "width=device-width, initial-scale=1"},
+        {"name": "color-scheme", "content": "light dark"},
+    ],
+)
 server = app.server  # expose Flask server for gunicorn

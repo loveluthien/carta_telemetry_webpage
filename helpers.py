@@ -90,13 +90,11 @@ def slice_by_date_and_country(
 # ---------------------------------------------------------------------------
 
 def apply_date_xaxis(fig, start_date: str, new_end_date: str) -> None:
-    """Apply the standard date x-axis with range clipping and no slider."""
+    """Apply the standard date x-axis with explicit range and no slider."""
     fig.update_layout(
         xaxis=dict(
-            autorangeoptions=dict(
-                clipmin=start_date,
-                clipmax=new_end_date,
-            ),
+            autorange=False,
+            range=[start_date, new_end_date],
             rangeslider=dict(visible=False),
             type="date",
         )
@@ -146,8 +144,8 @@ def build_users_layout_patch(
         from dash import Patch
 
         patch = Patch()
-        patch["layout"]["xaxis"]["autorangeoptions"]["clipmin"] = start_date
-        patch["layout"]["xaxis"]["autorangeoptions"]["clipmax"] = new_end_date
+        patch["layout"]["xaxis"]["autorange"] = False
+        patch["layout"]["xaxis"]["range"] = [start_date, new_end_date]
         return patch
 
     if triggered_id in (
