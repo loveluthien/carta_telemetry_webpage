@@ -15,6 +15,7 @@ from pycountry_convert import (
 )
 
 from constants import (
+    INIT_DATE,
     PERIOD_MAP,
     SHAPE_BIN_END,
     SHAPE_BIN_SIZE,
@@ -61,7 +62,22 @@ def _map_country_names(df: pd.DataFrame) -> pd.Series:
     return codes.map(code_map)
 
 
-def process_raw_data(dumped_file_dir: str, today: date, init_date: date):
+def filter_valid_timestamps(
+    df: pd.DataFrame,
+    min_date: date = INIT_DATE,
+    max_date: date | None = None,
+) -> pd.DataFrame:
+    """Drop rows with corrupt client-clock timestamps outside [min_date, max_date]."""
+    if df.empty:
+        return df
+    end_day = max_date or datetime.today().date()
+    lower = pd.Timestamp(min_date)
+    upper = pd.Timestamp(end_day) + pd.Timedelta(days=1)
+    mask = (df["datetime"] >= lower) & (df["datetime"] < upper)
+    return df.loc[mask].copy()
+
+
+def process_raw_data(dumped_file_dir: str, today: date, init_date: date = INIT_DATE):
     """Load dumped CSVs and produce cleaned DataFrames matching the legacy schema."""
     users_df = pd.read_csv(os.path.join(dumped_file_dir, "users_with_date.csv"))
     sessions_df = pd.read_csv(os.path.join(dumped_file_dir, "sessions.csv"))
@@ -83,6 +99,13 @@ def process_raw_data(dumped_file_dir: str, today: date, init_date: date):
     entries_df.drop(columns=["timestamp"], inplace=True)
     files_df.drop(columns=["timestamp"], inplace=True)
     spectral_df.drop(columns=["timestamp"], inplace=True)
+
+    # Drop rows with corrupt client-clock timestamps (e.g. 1970 or far future)
+    users_df = filter_valid_timestamps(users_df, min_date=init_date, max_date=today)
+    sessions_df = filter_valid_timestamps(sessions_df, min_date=init_date, max_date=today)
+    entries_df = filter_valid_timestamps(entries_df, min_date=init_date, max_date=today)
+    files_df = filter_valid_timestamps(files_df, min_date=init_date, max_date=today)
+    spectral_df = filter_valid_timestamps(spectral_df, min_date=init_date, max_date=today)
 
     # Process file type
     r_width = files_df["details.width"] > 1
@@ -218,15 +241,42 @@ def extract_missing_data_dates(
     return df
 
 
+def _safe_resample_size(df: pd.DataFrame, freq: str) -> pd.Series:
+    """Resample row counts while guarding against pandas empty-frame AttributeError."""
+    if df.empty:
+        return pd.Series(
+            dtype="int64", index=pd.DatetimeIndex([], dtype="datetime64[ns]")
+        )
+    return df.resample(freq, on="datetime").size()
+
+
+def _safe_resample_nunique(df: pd.DataFrame, freq: str, col: str) -> pd.Series:
+    """Resample nunique counts while guarding against empty DataFrames."""
+    if df.empty:
+        return pd.Series(
+            dtype="int64", index=pd.DatetimeIndex([], dtype="datetime64[ns]")
+        )
+    return df.resample(freq, on="datetime")[col].nunique(dropna=False)
+
+
 def build_aggregations(
     users_df: pd.DataFrame,
     sessions_df: pd.DataFrame,
     entries_df: pd.DataFrame,
     files_df: pd.DataFrame,
     output_dir: str,
+    min_date: date = INIT_DATE,
+    max_date: date | None = None,
 ) -> None:
     """Build compact pre-aggregated rollups for fast dashboard loading and callbacks."""
     os.makedirs(output_dir, exist_ok=True)
+
+    # Clamp out-of-range timestamps so corrupt client clocks (e.g. 1970 / future)
+    # do not explode resampled daily series.
+    users_df = filter_valid_timestamps(users_df, min_date=min_date, max_date=max_date)
+    sessions_df = filter_valid_timestamps(sessions_df, min_date=min_date, max_date=max_date)
+    entries_df = filter_valid_timestamps(entries_df, min_date=min_date, max_date=max_date)
+    files_df = filter_valid_timestamps(files_df, min_date=min_date, max_date=max_date)
 
     # 1. Country daily rollup
     valid_users = users_df.loc[users_df["country"].notna(), ["datetime", "country"]].copy()
@@ -259,14 +309,10 @@ def build_aggregations(
         first_ip_dt = entries_sub.drop_duplicates("ipHash", keep="first")[["datetime"]]
 
         for period_name, freq in PERIOD_MAP.items():
-            s_uip = first_ip_dt.resample(freq, on="datetime").size()
-            s_uuid = users_sub.resample(freq, on="datetime").size()
-            s_aip = entries_sub.resample(freq, on="datetime")["ipHash"].nunique(
-                dropna=False
-            )
-            s_ses = entries_sub.resample(freq, on="datetime")["sessionId"].nunique(
-                dropna=False
-            )
+            s_uip = _safe_resample_size(first_ip_dt, freq)
+            s_uuid = _safe_resample_size(users_sub, freq)
+            s_aip = _safe_resample_nunique(entries_sub, freq, "ipHash")
+            s_ses = _safe_resample_nunique(entries_sub, freq, "sessionId")
 
             for metric_name, series, has_cum in (
                 ("unique_ip", s_uip, True),
@@ -386,6 +432,8 @@ def build_aggregations(
 
     summary = {
         "total_users": int(len(users_df)),
+        "total_entries": int(len(entries_df)),
+        "total_sessions": int(len(sessions_df)),
         "opt_in_frac": float(opt_in_frac),
         "users_min_date": users_df["datetime"].min().strftime("%Y-%m-%d"),
         "users_max_date": users_df["datetime"].max().strftime("%Y-%m-%d"),
@@ -436,13 +484,12 @@ def main():
 
     os.makedirs(args.output_dir, exist_ok=True)
 
+    today = datetime.today().date()
     if args.agg_only:
         users_df, sessions_df, entries_df, files_df = _load_processed_data(
             args.output_dir
         )
     else:
-        today = datetime.today().date()
-        init_date = date(2021, 12, 1)
         (
             users_df,
             sessions_df,
@@ -450,7 +497,7 @@ def main():
             files_df,
             spectral_df,
             missing_data_dates,
-        ) = process_raw_data(args.dumped_dir, today, init_date)
+        ) = process_raw_data(args.dumped_dir, today, INIT_DATE)
 
         missing_data_dates.to_csv(
             os.path.join(args.output_dir, "missing_data_dates.csv"), index=False
@@ -471,7 +518,15 @@ def main():
             os.path.join(args.output_dir, "processed_entries.csv"), index=False
         )
 
-    build_aggregations(users_df, sessions_df, entries_df, files_df, args.output_dir)
+    build_aggregations(
+        users_df,
+        sessions_df,
+        entries_df,
+        files_df,
+        args.output_dir,
+        min_date=INIT_DATE,
+        max_date=today,
+    )
 
 
 if __name__ == "__main__":

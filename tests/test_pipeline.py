@@ -174,6 +174,88 @@ class TestPreprocessPipeline(unittest.TestCase):
             xz_row = shape_df[shape_df["plane"] == "xz"].iloc[0]
             self.assertEqual((xz_row["x_bin"], xz_row["y_bin"], xz_row["count"]), (15, 10, 1))
 
+    def test_filters_corrupt_out_of_range_timestamps(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            out_dir = os.path.join(tmpdir, "processed")
+            max_day = date(2025, 3, 21)
+
+            users_df = pd.DataFrame(
+                {
+                    "uuid": ["u1"],
+                    "countryCode": ["TW"],
+                    "country": ["Taiwan"],
+                    "datetime": pd.to_datetime(["2024-01-10"]),
+                }
+            )
+            sessions_df = pd.DataFrame(
+                {
+                    "countryCode": ["TW", "TW", "TW"],
+                    "version": ["4.1.0", "4.1.0", "4.1.0"],
+                    "backendPlatform": ["macOS", "macOS", "macOS"],
+                    "OS": ["macOS", "macOS", "macOS"],
+                    "OS_version": ["14", "14", "14"],
+                    "datetime": pd.to_datetime(
+                        ["1970-01-01 00:01:56", "2024-01-10 10:00:00", "2032-06-28 19:24:18"]
+                    ),
+                }
+            )
+            entries_df = pd.DataFrame(
+                {
+                    "sessionId": ["s_old", "s1", "s2", "s_fut"],
+                    "action": ["optIn", "optIn", "endSession", "endSession"],
+                    "countryCode": ["TW", "TW", "TW", "TW"],
+                    "ipHash": ["ip_old", "ip1", "ip2", "ip_fut"],
+                    "datetime": pd.to_datetime(
+                        [
+                            "1970-01-01 00:01:56",
+                            "2024-01-10 10:00:00",
+                            "2024-02-05 09:00:00",
+                            "2032-06-28 19:24:18",
+                        ]
+                    ),
+                }
+            )
+            files_df = pd.DataFrame(
+                {
+                    "countryCode": ["TW"],
+                    "details.width": [100],
+                    "details.height": [100],
+                    "details.depth": [1],
+                    "details.stokes": [1],
+                    "file_type": ["2D"],
+                    "size_label": ["<1MB"],
+                    "datetime": pd.to_datetime(["2024-01-10 10:00:00"]),
+                }
+            )
+
+            preprocess_df.build_aggregations(
+                users_df,
+                sessions_df,
+                entries_df,
+                files_df,
+                out_dir,
+                min_date=date(2021, 12, 1),
+                max_date=max_day,
+            )
+
+            ts = pd.read_csv(os.path.join(out_dir, "agg_users_timeseries.csv"), keep_default_na=False)
+            for metric in ("active_ip", "session"):
+                sub = ts[(ts["metric"] == metric) & (ts["country"] == "ALL") & (ts["period"] == "daily")]
+                self.assertEqual(len(sub), 27)  # 2024-01-10 .. 2024-02-05 inclusive
+                self.assertGreaterEqual(sub["datetime"].min(), "2024-01-10")
+                self.assertLessEqual(sub["datetime"].max(), "2024-02-05")
+
+            sess_daily = pd.read_csv(os.path.join(out_dir, "agg_sessions_daily.csv"))
+            self.assertEqual(list(sess_daily["date"]), ["2024-01-10"])
+
+            act_daily = pd.read_csv(os.path.join(out_dir, "agg_actions_daily.csv"))
+            self.assertEqual(sorted(act_daily["date"].tolist()), ["2024-01-10", "2024-02-05"])
+
+            with open(os.path.join(out_dir, "agg_summary.json"), "r", encoding="utf-8") as fp:
+                summary = json.load(fp)
+            self.assertEqual(summary["total_entries"], 2)
+            self.assertEqual(summary["total_sessions"], 1)
+
 
 if __name__ == "__main__":
     unittest.main()

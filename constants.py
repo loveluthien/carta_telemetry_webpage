@@ -3,6 +3,7 @@ constants.py — Shared configuration loader and domain constants for CARTA tele
 """
 
 import configparser
+from datetime import date
 
 import numpy as np
 
@@ -13,6 +14,8 @@ def load_config(path: str = "config") -> configparser.ConfigParser:
     cfg.read(path)
     return cfg
 
+
+INIT_DATE: date = date(2021, 12, 1)
 
 COUNTRY_OPTIONS: list[tuple[str, str]] = [
     ("South Africa", "ZA"),

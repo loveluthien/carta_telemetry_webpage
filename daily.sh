@@ -12,4 +12,10 @@ python add_date_for_users.py
 python preprocess_df.py
 deactivate
 
-docker cp ./processed_data carta_telemetry_container:/
+# Copy only the compact files the web container reads (agg_summary.json last for gunicorn reload)
+docker exec carta_telemetry_container mkdir -p /processed_data
+docker cp ./processed_data/missing_data_dates.csv carta_telemetry_container:/processed_data/
+for agg_file in ./processed_data/agg_*.csv; do
+    docker cp "${agg_file}" carta_telemetry_container:/processed_data/
+done
+docker cp ./processed_data/agg_summary.json carta_telemetry_container:/processed_data/
