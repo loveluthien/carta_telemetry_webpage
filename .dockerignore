@@ -9,4 +9,5 @@ extract_users.sh
 preprocess_df.py
 run_mongodb.sh
 test.ipynb
+tests/
 users_csv/

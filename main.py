@@ -12,9 +12,9 @@ import callbacks  # noqa: F401 — registers all callbacks as a side-effect
 app.layout = serve_layout
 
 if __name__ == "__main__":
-    import configparser
-    _cfg = configparser.ConfigParser()
-    _cfg.read("config")
+    from constants import load_config
+
+    _cfg = load_config()
     debug_mode = _cfg.get("SERVER", "debug") == "True"
     host_ip = _cfg.get("SERVER", "host") or "localhost"
     port = _cfg.getint("SERVER", "port", fallback=8050)

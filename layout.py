@@ -8,7 +8,8 @@ import dash_bootstrap_components as dbc
 from dash import dcc, html
 from dash_bootstrap_templates import ThemeSwitchAIO
 
-from data import opt_in_frac, users_df
+from constants import COUNTRY_OPTIONS
+from data import opt_in_frac, total_users
 
 # ---------------------------------------------------------------------------
 # Opt-in disclaimer (used in several tab descriptions)
@@ -24,7 +25,7 @@ OPT_IN_DISCLAIMER = f"{OPT_IN_PCT} users who allowed to share the telemetry data
 home_tab = html.Div(
     [
         html.H1("CARTA"),
-        html.H2(f"has been opened on {len(users_df)} computers"),
+        html.H2(f"has been opened on {total_users} computers"),
         html.H3("since Dec. 2021"),
         html.P(
             [
@@ -196,10 +197,7 @@ country_selection = html.Div(
     [
         dbc.RadioItems(
             options=[
-                {"label": "South Africa", "value": "ZA"},
-                {"label": "Taiwan", "value": "TW"},
-                {"label": "United States", "value": "US"},
-                {"label": "All", "value": ""},
+                {"label": label, "value": code} for label, code in COUNTRY_OPTIONS
             ],
             value="",
             id="country-item",

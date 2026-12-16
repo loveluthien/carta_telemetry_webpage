@@ -2,8 +2,17 @@
 helpers.py — Reusable utility functions for the CARTA telemetry dashboard.
 """
 
+from __future__ import annotations
+
 import calendar
 from datetime import datetime, timedelta
+from typing import TYPE_CHECKING
+
+import numpy as np
+import pandas as pd
+
+if TYPE_CHECKING:
+    from dash import Patch
 
 
 # ---------------------------------------------------------------------------
@@ -41,35 +50,43 @@ def get_period_params(period_value: str) -> tuple:
         return "d", 5, 5, timedelta(days=0)
 
 
-def get_missing_data_annotations(missing_data_dates, period: str):
-    """Return the index dates that have at least one missing-data entry."""
-    resampled = missing_data_dates.resample(period, on="datetime").size()
-    return resampled[resampled.values > 0].keys()
-
-
 def compute_end_date(end_date: str) -> str:
     """Extend end_date to the last day of its month for x-axis clipping."""
-    dd_end = datetime.strptime(end_date.replace("T00:00:00", ""), "%Y-%m-%d")
+    dd_end = datetime.strptime(str(end_date)[:10], "%Y-%m-%d")
     last_day = calendar.monthrange(dd_end.year, dd_end.month)[1]
     return f"{dd_end.year}-{dd_end.month}-{last_day}"
 
 
 # ---------------------------------------------------------------------------
-# DataFrame filtering
+# DataFrame slicing
 # ---------------------------------------------------------------------------
 
-def filter_by_country(df, country_value: str):
-    """Return a boolean mask that selects rows matching the country filter.
-
-    When *country_value* is empty string (''), all rows are selected.
-    """
-    if country_value == "":
-        return df["countryCode"].isnull() | df["countryCode"].notnull()
-    return df["countryCode"] == country_value
+def slice_by_date_and_country(
+    df: pd.DataFrame,
+    start_date,
+    end_date,
+    country_value: str = "",
+) -> pd.DataFrame:
+    """Slice a date-sorted daily DataFrame using O(log N) searchsorted and optional country filter."""
+    dates = df["date"].to_numpy()
+    lo = (
+        int(np.searchsorted(dates, pd.Timestamp(str(start_date)[:10]).to_datetime64(), side="left"))
+        if start_date
+        else 0
+    )
+    hi = (
+        int(np.searchsorted(dates, pd.Timestamp(str(end_date)[:10]).to_datetime64(), side="right"))
+        if end_date
+        else len(df)
+    )
+    sliced = df.iloc[lo:hi]
+    if country_value:
+        return sliced[sliced["countryCode"] == country_value]
+    return sliced
 
 
 # ---------------------------------------------------------------------------
-# Figure layout helpers
+# Figure layout & Dash Patch helpers
 # ---------------------------------------------------------------------------
 
 def apply_date_xaxis(fig, start_date: str, new_end_date: str) -> None:
@@ -112,3 +129,44 @@ def add_incomplete_data_annotations(fig, anno_dates, day_shift, anno_y, fontsize
             textangle=-90,
             font=dict(size=fontsize),
         )
+
+
+def build_users_layout_patch(
+    triggered_id: str | None,
+    start_date: str,
+    new_end_date: str,
+    label_fontsize: int,
+    legend_fontsize: int,
+    x_tick_fontsize: int,
+    y_tick_fontsize: int,
+    has_secondary_y: bool = False,
+) -> Patch | None:
+    """Return a partial Dash Patch for UI-only Users-tab updates, or None for full rebuild."""
+    if triggered_id == "date-picker":
+        from dash import Patch
+
+        patch = Patch()
+        patch["layout"]["xaxis"]["autorangeoptions"]["clipmin"] = start_date
+        patch["layout"]["xaxis"]["autorangeoptions"]["clipmax"] = new_end_date
+        return patch
+
+    if triggered_id in (
+        "label-fontsize",
+        "legend-fontsize",
+        "x-tick-fontsize",
+        "y-tick-fontsize",
+    ):
+        from dash import Patch
+
+        patch = Patch()
+        patch["layout"]["xaxis"]["title"]["font"]["size"] = label_fontsize
+        patch["layout"]["xaxis"]["tickfont"]["size"] = x_tick_fontsize
+        patch["layout"]["yaxis"]["title"]["font"]["size"] = label_fontsize
+        patch["layout"]["yaxis"]["tickfont"]["size"] = y_tick_fontsize
+        if has_secondary_y:
+            patch["layout"]["yaxis2"]["title"]["font"]["size"] = label_fontsize
+            patch["layout"]["yaxis2"]["tickfont"]["size"] = y_tick_fontsize
+        patch["layout"]["legend"]["font"]["size"] = legend_fontsize
+        return patch
+
+    return None
